@@ -287,6 +287,24 @@ function buildTrainProgress(train, service, showRawDebug, showAllReasons, boardO
       if (closest) pointDates[0] = closest;
     }
   }
+  // Every later point must be built on the first point's calendar day,
+  // not "now"'s. Found live 2026-12-12 (23:36 Manchester Piccadilly →
+  // Crewe, viewed at 00:32): the first point correctly resolved to
+  // Friday 23:36, but every later point was built on Saturday (today),
+  // so Levenshulme became Saturday 23:42 — later than Friday 23:36, so
+  // the rollover loop below never corrected it, and everything after the
+  // origin sat ~23 hours in the future ("Currently between Piccadilly and
+  // Levenshulme", day separators a day out). Anchoring to the first
+  // point's day lets the rollover loop handle the midnight crossing the
+  // same way whether the journey is viewed before or after midnight.
+  if (pointDates[0]){
+    for (let i = 1; i < pointDates.length; i++){
+      if (!pointDates[i]) continue;
+      const hhmm = (scheduleTime(points[i]) || '').replace(':', '');
+      const h = parseInt(hhmm.slice(0,2), 10), m = parseInt(hhmm.slice(2,4), 10);
+      if (!isNaN(h) && !isNaN(m)) pointDates[i] = londonWallClockOn(pointDates[0], h, m);
+    }
+  }
   // A journey can cross midnight partway through (e.g. departs 23:58,
   // still calling at stations after 00:01 the next day). Every point is
   // otherwise built against the same calendar day as "now", so an
