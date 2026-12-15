@@ -63,12 +63,28 @@ function renderPerfHistoryInto(overlay, syncing){
     }
     return count > 0 ? total / count : null;
   }
+  // Cancellations across the same loaded history the averages cover —
+  // shown alongside them since the averages leave cancellations out.
+  function cancelledFor(trains){
+    let count = 0;
+    for (const dateKey of dateKeys){
+      const dayPerf = railPerfCache[dateKey];
+      for (const t of trains){
+        const perf = dayPerf[t.key];
+        if (perf && perf.cancelled) count++;
+      }
+    }
+    return count;
+  }
   const amAvg = amTrains.length ? averageFor(amTrains) : null;
   const pmAvg = pmTrains.length ? averageFor(pmTrains) : null;
-  const avgItemHtml = (label, avg) => `
+  const amCancelled = amTrains.length ? cancelledFor(amTrains) : null;
+  const pmCancelled = pmTrains.length ? cancelledFor(pmTrains) : null;
+  const avgItemHtml = (label, avg, cancelled) => `
     <div class="perf-history-avg-item">
       <div class="avg-label">${label} avg delay</div>
       <div class="avg-value">${avg === null ? '—' : `${avg.toFixed(1)} min`}</div>
+      ${cancelled === null ? '' : `<div class="avg-cancelled${cancelled > 0 ? ' has-cancelled' : ''}">${cancelled} cancelled</div>`}
     </div>`;
 
   // Per-train averages — same "clamp early trains to 0, exclude
@@ -79,6 +95,7 @@ function renderPerfHistoryInto(overlay, syncing){
     <div class="perf-history-train-chip">
       <div class="chip-label">${escapeHtml(t.label)} <span class="perf-chip-dir">${escapeHtml(t.direction)}</span></div>
       <div class="chip-value">${(() => { const a = perTrainAvg(t); return a === null ? '—' : `${a.toFixed(1)}m`; })()}</div>
+      ${(() => { const c = cancelledFor([t]); return c > 0 ? `<div class="chip-cancelled">${c} cancelled</div>` : ''; })()}
     </div>`;
 
   function cellHtml(dateKey, train){
@@ -142,8 +159,8 @@ function renderPerfHistoryInto(overlay, syncing){
       ${trainChipsHtml}
       ${tableHtml}
       <div class="perf-history-avg-bar">
-        ${avgItemHtml('Morning', amAvg)}
-        ${avgItemHtml('Evening', pmAvg)}
+        ${avgItemHtml('Morning', amAvg, amCancelled)}
+        ${avgItemHtml('Evening', pmAvg, pmCancelled)}
       </div>
       ${canLoadMore ? `<div class="perf-actions"><button type="button" class="ui-btn-secondary ui-btn-block" id="perf-history-load-more">Load more history</button></div>` : ''}
     </div>

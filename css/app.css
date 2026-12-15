@@ -629,6 +629,17 @@
     font-weight: 800;
     margin-top: 2px;
   }
+  /* Cancelled count under each average — dim at zero, danger red
+     (matching the table's Cancelled cells) once there are any. */
+  .perf-history-avg-item .avg-cancelled{
+    font-size: 11px;
+    font-weight: 700;
+    margin-top: 2px;
+    color: var(--ink-dim);
+  }
+  .perf-history-avg-item .avg-cancelled.has-cancelled{
+    color: var(--danger);
+  }
 
   /* Per-train averages — a horizontally scrollable strip of small stat
      chips, one per usual train, sitting above the main table. Kept
@@ -663,6 +674,14 @@
     font-size: 15px;
     font-weight: 800;
     margin-top: 2px;
+  }
+  /* Only rendered on chips with at least one cancellation. */
+  .perf-history-train-chip .chip-cancelled{
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--danger);
+    margin-top: 1px;
+    white-space: nowrap;
   }
 
   .perf-history-icon-btn{
