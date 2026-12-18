@@ -544,7 +544,20 @@ function buildTrainProgress(train, service, showRawDebug, showAllReasons, boardO
     // condition for that exact index, minus the i === lastPassedIdx + 1
     // check, since afterLast already IS that index by definition.
     const afterLastDueMomentPassed = !!(afterLast && liveDates[lastPassedIdx + 1] && now >= liveDates[lastPassedIdx + 1]);
-    const afterLastNotYetDepartedViaDarwin = !!(afterLast && afterLastDueMomentPassed && isGenuinelyUnconfirmedDelay(afterLast));
+    // ...except when both sources agree the train hasn't left `last` yet
+    // (2026-12-18, found live on the 11:56 Glasgow–Euston held at
+    // Preston): Staff had ata 14:16 and no atd at Preston, and Darwin had
+    // Preston as a bare "Delayed" with no actual time and an overdue
+    // report at Preston. Wigan's scheduled 14:31 then passed with
+    // Wigan also just "Delayed", and the line above promoted Wigan to
+    // "Currently at", with the NOT YET DEPARTED pill on Wigan's row.
+    // "Hasn't departed Wigan" is automatically true of a train that hasn't
+    // left Preston, so it's no evidence the train is at Wigan. When Darwin
+    // HAS confirmed an actual for `last`, Staff's missing atd is treated
+    // as a logging gap (Watford/Euston 2026-08-27, Wigan Wallgate NoLog)
+    // and afterLast still wins, as before.
+    const heldAtLast = !!lastStaffPlatformRaw && isGenuinelyUnconfirmedDelay(last);
+    const afterLastNotYetDepartedViaDarwin = !heldAtLast && !!(afterLast && afterLastDueMomentPassed && isGenuinelyUnconfirmedDelay(afterLast));
     const atPlatformPoint = (afterLastStaffPlatform || afterLastNotYetDepartedViaDarwin) ? afterLast : (lastStaffPlatformRaw ? last : null);
     atPlatformPointIdx = (atPlatformPoint === afterLast) ? (lastPassedIdx + 1) : (atPlatformPoint === last ? lastPassedIdx : -1);
     const lastStaffPlatform = afterLastStaffPlatform || lastStaffPlatformRaw;
@@ -915,8 +928,12 @@ function buildTrainProgress(train, service, showRawDebug, showAllReasons, boardO
       // departure, above) proved false. Never both pills at once:
       // showNotYetPill is forced false whenever the calmer AT PLATFORM
       // pill above is already showing.
+      // atPlatformPointIdx !== lastPassedIdx (2026-12-18): when the
+      // summary has settled on the train still being at lastPassedIdx
+      // (heldAtLast above), the next row doesn't get the pill — the
+      // train hasn't reached it, and the pill belongs on the row before.
       const showNotYetPill = !atPlatformPill && (
-        staffOverrun || (dueMomentPassed && isGenuinelyUnconfirmedDelay(p) && i === lastPassedIdx + 1)
+        staffOverrun || (dueMomentPassed && isGenuinelyUnconfirmedDelay(p) && i === lastPassedIdx + 1 && atPlatformPointIdx !== lastPassedIdx)
       );
       const notYetDepartedPill = showNotYetPill
         ? ` <span class="tp-pill tp-pill-stuck">NOT YET ${isFinalPoint ? 'ARRIVED' : 'DEPARTED'}</span>`
