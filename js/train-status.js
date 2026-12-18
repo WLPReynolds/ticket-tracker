@@ -308,7 +308,12 @@ function staffPlatformStatusFor(crs, staffLiveStatusOverrides, now, staffDataAge
   // behind us; until then it stays the calmer AT PLATFORM pill. Being
   // the single shared check, this covers the row pill and the summary
   // banner together.
-  const etdDate = (s.etdSpecified && s.etd) ? new Date(s.etd) : null;
+  // No etd (2026-12-18, the Preston hold): when Darwin only has
+  // "Delayed" there's no prediction to compare against, so a train
+  // sitting at the platform long past its scheduled departure never
+  // counted as overrun and kept the calm AT PLATFORM pill. Fall back to
+  // Staff's own std, under the same grace period.
+  const etdDate = (s.etdSpecified && s.etd) ? new Date(s.etd) : (s.std ? new Date(s.std) : null);
   let overrun = etdDate ? (now - etdDate) > STAFF_OVERRUN_GRACE_MS : false;
   if (overrunLatch){
     if (overrun) overrunLatch.add(crs);
