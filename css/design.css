@@ -279,8 +279,24 @@ header.top.ui-home-head{
 .ui-home-head .ui-home-date{ font-size: var(--fs-title); font-weight: 700; }
 .ui-home-head .ui-home-version{ font-size: var(--fs-label); color: var(--ink-dim); opacity: 0.7; margin-top: 2px; }
 .ui-home-head .delay-repay-badge-wrap{ position: static; margin-left: auto; }
-.ui-home-head .bunting-row,
-.ui-home-head .christmas-header{ flex: 0 0 100%; }
+.ui-home-head .christmas-icons{ flex: 0 0 100%; margin-top: 0; }
+
+/* ---------- Party days (js/easter-eggs.js) ----------
+   Decorative only: bunting or lights along the top edge of Home, and a
+   full-screen layer for the once-per-open effect. None of it takes taps. */
+header.top.ui-home-head.has-party{ padding-top: calc(36px + env(safe-area-inset-top)); }
+.party-bunting{ position: absolute; left: 0; right: 0; top: env(safe-area-inset-top); display: flex; justify-content: space-between; padding: 0 var(--space-1); border-top: 1.5px solid var(--line); pointer-events: none; }
+.party-bunting i{ width: 16px; height: 17px; background: var(--c); clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: 50% 0; animation: party-sway 2.6s ease-in-out infinite; }
+@keyframes party-sway{ 0%, 100%{ transform: rotate(-6deg); } 50%{ transform: rotate(7deg); } }
+.party-lights{ position: absolute; left: 0; right: 0; top: env(safe-area-inset-top); height: 26px; pointer-events: none; }
+.party-lights svg{ position: absolute; left: 0; top: 0; width: 100%; height: 20px; }
+.party-lights i{ position: absolute; width: 9px; height: 11px; margin-left: -4.5px; border-radius: 50%; background: var(--c); box-shadow: 0 0 8px 2px var(--c); animation: party-glow 1.8s ease-in-out infinite; }
+@keyframes party-glow{ 50%{ opacity: 0.35; box-shadow: none; } }
+.party-layer{ position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 99999; }
+.party-spark, .party-falling{ position: absolute; left: 0; top: 0; will-change: transform, opacity; }
+.party-spark{ border-radius: 50%; background: var(--c); box-shadow: 0 0 8px 2px var(--c); }
+.party-falling svg{ display: block; }
+@media (prefers-reduced-motion: reduce){ .party-bunting i, .party-lights i{ animation: none; } }
 
 /* ---------- Ticket pair: tickets left and next buy date, equal halves ---------- */
 .ui-pair{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }

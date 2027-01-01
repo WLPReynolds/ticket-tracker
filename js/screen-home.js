@@ -209,25 +209,8 @@ function render(){
   const todayComment = (comments[todayKey] || '').trim();
   const todayIsWeekend = isWeekend(today);
 
-  // Purely for fun — gov.uk's bank holiday feed includes a genuine "bunting"
-  // flag on celebratory dates (Christmas, Easter Monday, etc. get true;
-  // Good Friday, for instance, gets false). No functional purpose, just a
-  // small decorative flourish on days it applies.
-  let isBuntingDay = false;
-  let isChristmasBunting = false;
-  try{
-    const cachedHolidays = localStorage.getItem('bank-holidays-cache');
-    if (cachedHolidays){
-      const holidayEvents = JSON.parse(cachedHolidays);
-      const todayEvent = holidayEvents.find(ev => ev.date === todayKey);
-      isBuntingDay = !!(todayEvent && todayEvent.bunting);
-      // Backlog #2 — a Christmas-specific variant of the generic bunting
-      // flourish above: matched by title rather than a hardcoded 25/26 Dec,
-      // so it still lines up correctly if gov.uk ever shifts the observed
-      // date (e.g. Christmas Day falling on a weekend).
-      isChristmasBunting = isBuntingDay && !!(todayEvent.title && /christmas|boxing/i.test(todayEvent.title));
-    }
-  }catch(e){ isBuntingDay = false; isChristmasBunting = false; }
+  // Purely for fun — bunting or Christmas lights on party days (js/easter-eggs.js).
+  const partyHtml = partyHeaderHtml(partyToday());
   const beforePeriod = ctx.beforePeriod;
 
 
@@ -386,36 +369,8 @@ function render(){
 
   app.className = '';
   app.innerHTML = `
-    <header class="top ui-home-head">
-      ${isChristmasBunting ? `
-      <div class="christmas-header" title="Merry Christmas, per gov.uk's bunting flag">
-        <svg class="christmas-lights" viewBox="0 0 268 22" preserveAspectRatio="none">
-          <path d="M4 4 Q 34 20 64 4 T 124 4 T 184 4 T 244 4" stroke="#3a3d2a" stroke-width="1.5" fill="none"/>
-          <circle cx="4" cy="4" r="4" fill="#e0524a"/>
-          <circle cx="34" cy="15" r="4" fill="#3f9e5c"/>
-          <circle cx="64" cy="4" r="4" fill="#d4af37"/>
-          <circle cx="94" cy="15" r="4" fill="#3f7fd8"/>
-          <circle cx="124" cy="4" r="4" fill="#e0524a"/>
-          <circle cx="154" cy="15" r="4" fill="#3f9e5c"/>
-          <circle cx="184" cy="4" r="4" fill="#d4af37"/>
-          <circle cx="214" cy="15" r="4" fill="#3f7fd8"/>
-          <circle cx="244" cy="4" r="4" fill="#e0524a"/>
-        </svg>
-        <div class="christmas-icons">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path d="M5 20c0-5 3-9 7-9s7 4 7 9" stroke="#e0524a" stroke-width="1.8" stroke-linecap="round"/><circle cx="19" cy="10" r="2.4" fill="#f4f2ea"/><path d="M4 20h16" stroke="#f4f2ea" stroke-width="1.8" stroke-linecap="round"/></svg>
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path d="M6 20l1-7c0-3 2-6 5-6s5 3 5 6l1 7" stroke="#a9835c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 7l-2-4M15 7l2-4" stroke="#a9835c" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="1.4" fill="#e0524a"/></svg>
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none"><rect x="4" y="9" width="16" height="11" rx="1.5" stroke="#3f9e5c" stroke-width="1.8"/><path d="M4 13h16M12 9v11" stroke="#d4af37" stroke-width="1.8"/><path d="M8 9c0-3 2-4 4-4s4 1 4 4" stroke="#3f9e5c" stroke-width="1.8" stroke-linecap="round"/></svg>
-        </div>
-      </div>` : isBuntingDay ? `
-      <div class="bunting-row" title="Official bunting day, per gov.uk">
-        <span class="bunting-flag" style="background:var(--amber);"></span>
-        <span class="bunting-flag" style="background:var(--holiday);"></span>
-        <span class="bunting-flag" style="background:var(--good);"></span>
-        <span class="bunting-flag" style="background:var(--amber);"></span>
-        <span class="bunting-flag" style="background:var(--holiday);"></span>
-        <span class="bunting-flag" style="background:var(--good);"></span>
-        <span class="bunting-flag" style="background:var(--amber);"></span>
-      </div>` : ''}
+    <header class="top ui-home-head${partyHtml ? ' has-party' : ''}">
+      ${partyHtml}
       <div>
         <div class="ui-home-date">${dateLabel(today)}</div>
         <div class="ui-home-version">${APP_VERSION}</div>

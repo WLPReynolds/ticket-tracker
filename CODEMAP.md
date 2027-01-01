@@ -67,7 +67,7 @@ Since the split, a syntax error stops only its own file, not the whole app — t
 **Content and start-up**
 28. `help.js` — `HELP_GUIDE_MD`, `renderHelpMarkdown`, `openHelpGuide`.
 29. `backlog.js` — `BACKLOG_MD` and `openBacklogView`. Edited every release.
-30. `easter-eggs.js` — seasonal effects (kept out of the in-app backlog on purpose).
+30. `easter-eggs.js` — seasonal effects, plus the bunting and lights in the Home header; preview with `?party=newyear|bunting|xmas|halloween|bonfire` (kept out of the in-app backlog on purpose).
 31. `init.js` — load guard, the `init()` block, service worker registration. **Always last.**
 
 ## Where data is stored
@@ -136,5 +136,5 @@ Each version gets its own service-worker cache and every CSS/JS URL carries `?v=
 - **roi.js** (16 KB) — `openROIDashboardView`, `renderROIWhatIf`, `projectOfficePattern`, `estimateTravelDaysInWindow`
 - **help.js** (25 KB) — `renderHelpMarkdown`, `buildHelpGuideMd`, `openHelpGuide`
 - **backlog.js** (10 KB) — `openBacklogView`
-- **easter-eggs.js** (6 KB) — `runSeasonalEasterEgg`, `spawnHalloweenGhost`, `spawnBonfireFireworks`, `spawnFireworkBurst`
+- **easter-eggs.js** (14 KB) — `partyForDate`, `partyToday`, `partyHeaderHtml`, `partyMessage`, `spawnNewYearFireworks`, `spawnFalling`, `runSeasonalEasterEgg`, `spawnHalloweenGhost`, `spawnBonfireFireworks`, `spawnFireworkBurst`
 - **init.js** (8 KB) — _(declarations only)_
