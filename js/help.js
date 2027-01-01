@@ -311,11 +311,9 @@ function renderHelpMarkdown(md){
 // Deliberately NOT listed above — these are easter eggs, and the whole
 // point is Wayne forgetting they exist and being surprised. Left as a
 // source-only note for future-Claude/Wayne rather than the in-app,
-// user-visible backlog: Christmas header (lights + Santa/reindeer/present
-// icons, matched by holiday title so it isn't pinned to hardcoded dates,
-// see isChristmasBunting), a floating ghost on Halloween, and firework
-// bursts on Bonfire Night (see runSeasonalEasterEgg and friends, near the
-// bottom of the file, just above the init() IIFE).
+// user-visible backlog: bunting, Christmas lights, New Year fireworks, falling
+// tickets on other bunting days, a ghost on Halloween and fireworks on Bonfire
+// Night. All in js/easter-eggs.js; preview any with ?party=<key>.
 
 // 2026-09-25: fills HELP_GUIDE_MD's {{TOKENS}} from live settings and
 // constants at the moment Help opens. An unknown token is left visible
